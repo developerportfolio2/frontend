@@ -1,37 +1,67 @@
-import { Link } from 'react-router-dom'
+import { useMemo, useState } from 'react'
+import { AnimatePresence, motion } from 'motion/react'
 import useFetch from '../../hooks/useFetch'
 import { getProjects } from '../../services/portfolioService'
 import PageLoader from '../../components/common/PageLoader'
 import ErrorMessage from '../../components/common/ErrorMessage'
+import SectionHeading from '../../components/common/SectionHeading'
+import ProjectCard from '../../components/common/ProjectCard'
 
 export default function Projects() {
-  const { data: projects, loading, error } = useFetch((signal) => getProjects({}, signal), [])
+  const { data: projects, loading, error } = useFetch((signal) => getProjects({ per_page: 50 }, signal), [])
+  const [category, setCategory] = useState('All')
+
+  const categories = useMemo(
+    () => ['All', ...new Set((projects ?? []).map((p) => p.category).filter(Boolean))],
+    [projects],
+  )
 
   if (loading) return <PageLoader />
   if (error) return <ErrorMessage />
 
+  const visible = category === 'All' ? projects : projects.filter((p) => p.category === category)
+
   return (
     <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-      <h1 className="text-3xl font-bold">Projects</h1>
-      <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {projects.map((p) => (
-          <Link
-            key={p.id}
-            to={`/projects/${p.slug}`}
-            className="rounded-2xl border border-slate-200 bg-slate-50 p-6 transition hover:border-emerald-500/50 dark:border-white/10 dark:bg-white/5"
-          >
-            <h2 className="text-xl font-semibold">{p.title}</h2>
-            <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">{p.summary}</p>
-            <ul className="mt-4 flex flex-wrap gap-2">
-              {p.technologies.map((t) => (
-                <li key={t} className="rounded-full bg-emerald-500/10 px-3 py-1 text-xs text-emerald-600 dark:text-emerald-400">
-                  {t}
-                </li>
-              ))}
-            </ul>
-          </Link>
-        ))}
-      </div>
+      <title>Projects | Developer Portfolio</title>
+      <SectionHeading eyebrow="Work" title="All Projects" description="Things I've built, from backend systems to full-stack apps." />
+
+      {categories.length > 2 && (
+        <div className="mt-8 flex flex-wrap gap-2" role="group" aria-label="Filter by category">
+          {categories.map((c) => (
+            <button
+              key={c}
+              type="button"
+              onClick={() => setCategory(c)}
+              aria-pressed={category === c}
+              className={`rounded-full border px-4 py-1.5 text-sm transition-colors ${
+                category === c
+                  ? 'border-emerald-500 bg-emerald-500 text-white'
+                  : 'border-slate-300 hover:border-emerald-500 dark:border-white/15'
+              }`}
+            >
+              {c}
+            </button>
+          ))}
+        </div>
+      )}
+
+      <motion.ul layout className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <AnimatePresence mode="popLayout">
+          {visible.map((project) => (
+            <motion.li
+              key={project.id}
+              layout
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              transition={{ duration: 0.3 }}
+            >
+              <ProjectCard project={project} />
+            </motion.li>
+          ))}
+        </AnimatePresence>
+      </motion.ul>
     </section>
   )
 }

@@ -1,23 +1,39 @@
 import { useState } from 'react'
-import { Link, NavLink } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
+import { AnimatePresence, motion } from 'motion/react'
 import { Menu, Moon, Sun, X } from 'lucide-react'
 import { useTheme } from '../../context/ThemeContext'
+import useActiveSection from '../../hooks/useActiveSection'
 
-const links = [
-  { to: '/', label: 'Home', end: true },
-  { to: '/projects', label: 'Projects' },
+const LINKS = [
+  { id: 'about', label: 'About' },
+  { id: 'skills', label: 'Skills' },
+  { id: 'projects', label: 'Projects' },
+  { id: 'journey', label: 'Experience' },
+  { id: 'contact', label: 'Contact' },
 ]
-
-const linkClass = ({ isActive }) =>
-  `rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-    isActive
-      ? 'text-emerald-500'
-      : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
-  }`
+const IDS = LINKS.map((l) => l.id)
 
 export default function Navbar() {
   const [open, setOpen] = useState(false)
   const { theme, toggleTheme } = useTheme()
+  const { pathname } = useLocation()
+  const onHome = pathname === '/'
+  const scrolledTo = useActiveSection(IDS, onHome)
+  const active = onHome ? scrolledTo : pathname.startsWith('/projects') ? 'projects' : null
+
+  const goTo = (e, id) => {
+    setOpen(false)
+    if (onHome) {
+      e.preventDefault()
+      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
+    }
+  }
+
+  const goTop = () => {
+    setOpen(false)
+    if (onHome) window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
 
   const themeButton = (
     <button
@@ -30,18 +46,32 @@ export default function Navbar() {
     </button>
   )
 
+  const linkClass = (id) =>
+    `relative px-3 py-2 text-sm font-medium transition-colors ${
+      active === id ? 'text-emerald-500' : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
+    }`
+
   return (
     <header className="sticky top-0 z-50 border-b border-slate-200/60 bg-white/70 backdrop-blur dark:border-white/10 dark:bg-slate-950/70">
       <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6" aria-label="Main">
-        <Link to="/" className="text-lg font-bold">
+        <Link to="/" onClick={goTop} className="text-lg font-bold">
           Portfolio<span className="text-emerald-500">.</span>
         </Link>
 
         <div className="hidden items-center gap-1 md:flex">
-          {links.map((l) => (
-            <NavLink key={l.to} to={l.to} end={l.end} className={linkClass}>
+          {LINKS.map((l) => (
+            <Link
+              key={l.id}
+              to={{ pathname: '/', hash: `#${l.id}` }}
+              onClick={(e) => goTo(e, l.id)}
+              aria-current={active === l.id ? 'true' : undefined}
+              className={linkClass(l.id)}
+            >
               {l.label}
-            </NavLink>
+              {active === l.id && (
+                <motion.span layoutId="nav-active" className="absolute inset-x-3 -bottom-0.5 h-0.5 rounded-full bg-emerald-500" />
+              )}
+            </Link>
           ))}
           {themeButton}
         </div>
@@ -60,17 +90,30 @@ export default function Navbar() {
         </div>
       </nav>
 
-      {open && (
-        <div className="border-t border-slate-200/60 px-4 py-3 dark:border-white/10 md:hidden">
-          <div className="flex flex-col">
-            {links.map((l) => (
-              <NavLink key={l.to} to={l.to} end={l.end} className={linkClass} onClick={() => setOpen(false)}>
-                {l.label}
-              </NavLink>
-            ))}
-          </div>
-        </div>
-      )}
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.25 }}
+            className="overflow-hidden border-t border-slate-200/60 dark:border-white/10 md:hidden"
+          >
+            <div className="flex flex-col px-4 py-3">
+              {LINKS.map((l) => (
+                <Link
+                  key={l.id}
+                  to={{ pathname: '/', hash: `#${l.id}` }}
+                  onClick={(e) => goTo(e, l.id)}
+                  className={`rounded-lg px-3 py-2 text-sm font-medium ${active === l.id ? 'text-emerald-500' : 'text-slate-600 dark:text-slate-300'}`}
+                >
+                  {l.label}
+                </Link>
+              ))}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </header>
   )
 }

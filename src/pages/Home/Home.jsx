@@ -1,27 +1,54 @@
-import { Link } from 'react-router-dom'
+import { lazy, Suspense, useEffect } from 'react'
+import { useLocation } from 'react-router-dom'
 import useFetch from '../../hooks/useFetch'
 import { getProfile } from '../../services/portfolioService'
 import PageLoader from '../../components/common/PageLoader'
 import ErrorMessage from '../../components/common/ErrorMessage'
+import Hero from '../../components/sections/Hero'
+
+const About = lazy(() => import('../../components/sections/About'))
+const Skills = lazy(() => import('../../components/sections/Skills'))
+const FeaturedProjects = lazy(() => import('../../components/sections/FeaturedProjects'))
+const Journey = lazy(() => import('../../components/sections/Journey'))
+const Certificates = lazy(() => import('../../components/sections/Certificates'))
+const Contact = lazy(() => import('../../components/sections/Contact'))
 
 export default function Home() {
   const { data: profile, loading, error } = useFetch(getProfile, [])
+  const { hash } = useLocation()
+
+  // Scroll to #section links (the sections load lazily, so retry briefly).
+  useEffect(() => {
+    if (!profile || !hash) return
+    const id = hash.slice(1)
+    let tries = 0
+    const timer = setInterval(() => {
+      const el = document.getElementById(id)
+      if (el || ++tries > 20) {
+        clearInterval(timer)
+        el?.scrollIntoView({ behavior: 'smooth' })
+      }
+    }, 150)
+    return () => clearInterval(timer)
+  }, [profile, hash])
 
   if (loading) return <PageLoader />
   if (error) return <ErrorMessage />
 
   return (
-    <section className="mx-auto max-w-6xl px-4 py-24 sm:px-6">
-      <p className="text-emerald-500">Hello, I'm</p>
-      <h1 className="mt-2 text-4xl font-bold sm:text-6xl">{profile.full_name}</h1>
-      <p className="mt-3 text-xl text-slate-600 dark:text-slate-300">{profile.title}</p>
-      {profile.short_intro && <p className="mt-6 max-w-2xl text-slate-600 dark:text-slate-400">{profile.short_intro}</p>}
-      <Link
-        to="/projects"
-        className="mt-8 inline-block rounded-lg bg-emerald-500 px-6 py-3 font-medium text-white hover:bg-emerald-600"
-      >
-        View Projects
-      </Link>
-    </section>
+    <>
+      <title>{`${profile.full_name} | ${profile.title}`}</title>
+      <meta name="description" content={profile.short_intro ?? `${profile.full_name}, ${profile.title}`} />
+
+      <Hero profile={profile} />
+      <Suspense fallback={null}>
+        <About profile={profile} />
+        <Skills />
+        <FeaturedProjects />
+        <Journey />
+        <Certificates />
+        <Contact profile={profile} />
+      </Suspense>
+    </>
   )
 }

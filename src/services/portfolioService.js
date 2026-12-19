@@ -10,3 +10,6 @@ export const getProject = (slug, signal) => api.get(`/projects/${slug}`, { signa
 export const getEducations = (signal) => api.get('/educations', { signal }).then(unwrap)
 export const getExperiences = (signal) => api.get('/experiences', { signal }).then(unwrap)
 export const getCertificates = (signal) => api.get('/certificates', { signal }).then(unwrap)
+export const resumeUrl = (type = 'download') =>
+  `${import.meta.env.VITE_API_URL}/resume/${type}`
+export const sendContact = (payload) => api.post('/contact', payload).then((res) => res.data)
