@@ -1,9 +1,10 @@
 import { useRef } from 'react'
-import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from 'motion/react'
+import { motion, useMotionValue, useSpring, useTransform } from 'motion/react'
+import { useFullMotion } from '../../context/MotionTierContext'
 
 export default function TiltCard({ children, className = '', max = 6 }) {
   const ref = useRef(null)
-  const reduce = useReducedMotion()
+const reduce = !useFullMotion()
   const px = useMotionValue(0.5)
   const py = useMotionValue(0.5)
   const sx = useSpring(px, { stiffness: 200, damping: 20 })

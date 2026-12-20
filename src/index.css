@@ -45,3 +45,19 @@
 .glass {
   @apply border border-slate-200 bg-white/60 backdrop-blur dark:border-white/10 dark:bg-white/5;
 }
+.marquee-mask {
+  mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+}
+@keyframes spin-lights {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.spin-lights {
+  animation: spin-lights 5s linear infinite;
+}
+
+.spin-orbit {
+  animation: spin-lights 14s linear infinite;
+}

@@ -6,6 +6,7 @@ import PageLoader from '../../components/common/PageLoader'
 import ErrorMessage from '../../components/common/ErrorMessage'
 import SectionHeading from '../../components/common/SectionHeading'
 import ProjectCard from '../../components/common/ProjectCard'
+import Seo from '../../components/common/Seo'
 
 export default function Projects() {
   const { data: projects, loading, error } = useFetch((signal) => getProjects({ per_page: 50 }, signal), [])
@@ -23,7 +24,7 @@ export default function Projects() {
 
   return (
     <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-      <title>Projects | Developer Portfolio</title>
+      <Seo title="Projects | Developer Portfolio" description="Web applications and projects I have built with Laravel, Spring Boot, Django and React." />
       <SectionHeading eyebrow="Work" title="All Projects" description="Things I've built, from backend systems to full-stack apps." />
 
       {categories.length > 2 && (

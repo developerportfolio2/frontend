@@ -8,6 +8,7 @@ import ErrorMessage from '../../components/common/ErrorMessage'
 import { Reveal, Stagger, StaggerItem } from '../../components/animations/Reveal'
 import Magnetic from '../../components/animations/Magnetic'
 import { EASE_OUT } from '../../utils/motion'
+import Seo from '../../components/common/Seo'
 
 export default function ProjectDetails() {
   const { slug } = useParams()
@@ -20,8 +21,12 @@ export default function ProjectDetails() {
 
   return (
     <article className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
-      <title>{`${project.title} | Developer Portfolio`}</title>
-      <meta name="description" content={project.summary} />
+      <Seo
+        title={`${project.title} | Developer Portfolio`}
+        description={project.summary}
+        image={project.thumbnail_url}
+        type="article"
+      />
 
       <Link to="/projects" className="inline-flex items-center gap-1 text-sm text-emerald-500 hover:underline">
         <ArrowLeft size={16} /> All projects

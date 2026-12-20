@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { AnimatePresence, motion } from 'motion/react'
+
 import { Menu, Moon, Sun, X } from 'lucide-react'
 import { useTheme } from '../../context/ThemeContext'
 import useActiveSection from '../../hooks/useActiveSection'
+import { scrollToId, scrollToTop } from '../../utils/smoothScroll'
+import { AnimatePresence, motion, useScroll, useSpring } from 'motion/react'
 
 const LINKS = [
   { id: 'about', label: 'About' },
@@ -15,6 +17,8 @@ const LINKS = [
 const IDS = LINKS.map((l) => l.id)
 
 export default function Navbar() {
+  const { scrollYProgress } = useScroll()
+  const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 28, restDelta: 0.001 })
   const [open, setOpen] = useState(false)
   const { theme, toggleTheme } = useTheme()
   const { pathname } = useLocation()
@@ -22,17 +26,17 @@ export default function Navbar() {
   const scrolledTo = useActiveSection(IDS, onHome)
   const active = onHome ? scrolledTo : pathname.startsWith('/projects') ? 'projects' : null
 
-  const goTo = (e, id) => {
+    const goTo = (e, id) => {
     setOpen(false)
     if (onHome) {
       e.preventDefault()
-      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
+      scrollToId(id)
     }
   }
 
   const goTop = () => {
     setOpen(false)
-    if (onHome) window.scrollTo({ top: 0, behavior: 'smooth' })
+    if (onHome) scrollToTop()
   }
 
   const themeButton = (
@@ -53,6 +57,11 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-slate-200/60 bg-white/70 backdrop-blur dark:border-white/10 dark:bg-slate-950/70">
+      <motion.div
+      style={{ scaleX: progress }}
+      className="absolute inset-x-0 bottom-0 h-0.5 origin-right bg-linear-to-l from-emerald-400 to-cyan-400"
+      aria-hidden="true"
+    />
       <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6" aria-label="Main">
         <Link to="/" onClick={goTop} className="text-lg font-bold">
           Portfolio<span className="text-emerald-500">.</span>
